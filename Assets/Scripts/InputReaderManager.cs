@@ -4,62 +4,53 @@ using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit
  .Inputs.Haptics;
 
-public class InputReaderManager : MonoBehaviour
+public class InputReaderManager : Singleton<InputReaderManager>
 {
-    [Header("GameObjects")]
-    [SerializeField] GameObject GatilloBar;
-    [SerializeField] Transform GatilloPivot;
-    [SerializeField] Transform GripPivot;
-    [SerializeField] GameObject GripBar;
-    [SerializeField] GameObject BotonASphere;
-    [SerializeField] GameObject BotonBSphere;
-    [SerializeField] GameObject JoyStickSphere;
-    [SerializeField] GameObject BackJSCyl;
+    [Header("Right Input Controller")]
+    public InputActionReference RightTrigger;
+    public InputActionReference RightGrip;
+    public InputActionReference RightButtonA;
+    public InputActionReference RightButtonB;
+    [SerializeField] InputActionReference RightJoystick;
+    [SerializeField] InputActionReference RightJoystickClick;
 
-    [Header("Input Controller")]
-    //Left Controller
-    [SerializeField] InputActionReference Gatillo;
-    [SerializeField] InputActionReference Grip;
-    [SerializeField] InputActionReference BotonA;
-    [SerializeField] InputActionReference BotonB;
-    [SerializeField] InputActionReference Joystick;
-    [SerializeField] InputActionReference JoystickClick;
-
-    [SerializeField] HapticImpulsePlayer mando;
+    [Header("Left Input Controller")]
+    public InputActionReference LeftTrigger;
+    public InputActionReference LeftGrip;
+    public InputActionReference LeftButtonA;
+    public InputActionReference LeftButtonB;
+    [SerializeField] InputActionReference LeftJoystick;
+    [SerializeField] InputActionReference LeftJoystickClick;
 
     private void OnEnable()
     { 
-        Gatillo.action.Enable(); Grip.action.Enable(); BotonA.action.Enable(); 
-        BotonB.action.Enable(); Joystick.action.Enable(); JoystickClick.action.Enable();
-    }
+        RightTrigger.action.Enable(); RightGrip.action.Enable(); RightButtonA.action.Enable(); 
+        RightButtonB.action.Enable(); RightJoystick.action.Enable(); RightJoystickClick.action.Enable();
 
+        LeftTrigger.action.Enable(); LeftGrip.action.Enable(); LeftButtonA.action.Enable();
+        LeftButtonB.action.Enable(); LeftJoystick.action.Enable(); LeftJoystickClick.action.Enable();
+    }
 
     void Update()
     {
-        float gatilloValue = Gatillo.action.ReadValue<float>();
-        Vector3 sGatillo = GatilloPivot.localScale;
-        sGatillo.y = Mathf.Max(0.1f, gatilloValue);
-        GatilloPivot.localScale = sGatillo;
+        float gatilloValue = RightTrigger.action.ReadValue<float>();
+        //Vector3 sGatillo = GatilloPivot.localScale;
+        //sGatillo.y = Mathf.Max(0.1f, gatilloValue);
+        //GatilloPivot.localScale = sGatillo;
 
-        float gripValue = Grip.action.ReadValue<float>();
-        Vector3 sGrip = GripPivot.localScale;
-        sGrip.y = Mathf.Max(0.1f, gripValue);
-        GripPivot.localScale = sGrip;
+        float gripValue = RightGrip.action.ReadValue<float>();
+        //Vector3 sGrip = GripPivot.localScale;
+        //sGrip.y = Mathf.Max(0.1f, gripValue);
+        //GripPivot.localScale = sGrip;
 
-        BotonASphere.GetComponent<MeshRenderer>().material.color = BotonA.action.IsPressed()
-            ? Color.yellow : Color.black;
-        BotonBSphere.GetComponent<MeshRenderer>().material.color = BotonB.action.IsPressed()
-            ? Color.green : Color.black;
+        //BotonASphere.GetComponent<MeshRenderer>().material.color = BotonA.action.IsPressed()
+        //    ? Color.yellow : Color.black;
+        //BotonBSphere.GetComponent<MeshRenderer>().material.color = BotonB.action.IsPressed()
+        //    ? Color.green : Color.black;
 
-        float maxHorizontalScale = Mathf.Max(transform.lossyScale.x, transform.lossyScale.z);
-        float radius = BackJSCyl.GetComponent<CapsuleCollider>().radius * maxHorizontalScale;
+        //float maxHorizontalScale = Mathf.Max(transform.lossyScale.x, transform.lossyScale.z);
+        //float radius = BackJSCyl.GetComponent<CapsuleCollider>().radius * maxHorizontalScale;
 
-        Vector2 j = Joystick.action.ReadValue<Vector2>();
-        JoyStickSphere.transform.localPosition = new Vector3(-j.x, 0, j.y) * radius;
-
-        if (gatilloValue > 0.1f)
-        {
-            mando.SendHapticImpulse(gatilloValue, 0.1f);
-        }
+        //JoyStickSphere.transform.localPosition = new Vector3(-j.x, 0, j.y) * radius;
     }
 }
