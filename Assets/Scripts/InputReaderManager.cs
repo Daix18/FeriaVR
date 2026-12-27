@@ -1,8 +1,6 @@
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.XR.Interaction.Toolkit
- .Inputs.Haptics;
 
 public class InputReaderManager : Singleton<InputReaderManager>
 {
@@ -29,28 +27,5 @@ public class InputReaderManager : Singleton<InputReaderManager>
 
         LeftTrigger.action.Enable(); LeftGrip.action.Enable(); LeftButtonA.action.Enable();
         LeftButtonB.action.Enable(); LeftJoystick.action.Enable(); LeftJoystickClick.action.Enable();
-    }
-
-    void Update()
-    {
-        float gatilloValue = RightTrigger.action.ReadValue<float>();
-        //Vector3 sGatillo = GatilloPivot.localScale;
-        //sGatillo.y = Mathf.Max(0.1f, gatilloValue);
-        //GatilloPivot.localScale = sGatillo;
-
-        float gripValue = RightGrip.action.ReadValue<float>();
-        //Vector3 sGrip = GripPivot.localScale;
-        //sGrip.y = Mathf.Max(0.1f, gripValue);
-        //GripPivot.localScale = sGrip;
-
-        //BotonASphere.GetComponent<MeshRenderer>().material.color = BotonA.action.IsPressed()
-        //    ? Color.yellow : Color.black;
-        //BotonBSphere.GetComponent<MeshRenderer>().material.color = BotonB.action.IsPressed()
-        //    ? Color.green : Color.black;
-
-        //float maxHorizontalScale = Mathf.Max(transform.lossyScale.x, transform.lossyScale.z);
-        //float radius = BackJSCyl.GetComponent<CapsuleCollider>().radius * maxHorizontalScale;
-
-        //JoyStickSphere.transform.localPosition = new Vector3(-j.x, 0, j.y) * radius;
     }
 }

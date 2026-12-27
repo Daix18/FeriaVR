@@ -20,11 +20,6 @@ public class SimonSays : MonoBehaviour
 
     int PlayerIndex;
 
-    private void Start()
-    {
-        Sequence();
-    }
-
     private void Update()
     {
         if (InputReaderManager.instance.LeftButtonA.action.WasPressedThisFrame())
@@ -81,5 +76,15 @@ public class SimonSays : MonoBehaviour
             state = State.End;
             Debug.Log("Has fallado");
         }
+    }
+
+    public void StartGame()
+    {
+        if(state == State.Showing)
+            return;
+
+        PlaySequence.Clear();
+        PlayerIndex = 0;
+        Sequence();
     }
 }
