@@ -12,9 +12,12 @@ public class Button_SimonSays : MonoBehaviour
 
     Vector3 startPoint;
 
+    AudioSource audioSource;
+
     private void Awake()
     {
         startPoint = button.transform.localPosition;
+        audioSource = GetComponent<AudioSource>();
     }
 
     private void OnTriggerEnter(Collider other)
@@ -22,7 +25,7 @@ public class Button_SimonSays : MonoBehaviour
         if (other.CompareTag("Hand"))
         {
             button.localPosition = startPoint - Vector3.up * 0.02f;
-            Debug.Log("Se ha pulsado el boton");
+            audioSource.Play();
             onPressed.Invoke();
         }
     }
@@ -30,9 +33,6 @@ public class Button_SimonSays : MonoBehaviour
     private void OnTriggerExit(Collider other)
     {
         if (other.CompareTag("Hand"))
-        {
             button.transform.localPosition = startPoint;
-            Debug.Log("Se ha soltado el boton");
-        }
     }
 }

@@ -9,6 +9,7 @@ public class SimonSays : MonoBehaviour
     [Header("Durations")]
     [SerializeField] private float lightDuration;
     [SerializeField] private float pauseDuration;
+    [SerializeField] private int numberOfBlinks;
 
     [Header("Texts")]
     [SerializeField] private TMP_Text roundText;
@@ -31,6 +32,8 @@ public class SimonSays : MonoBehaviour
     enum State { Waiting, Showing, Repeating, End}
 
     State state = State.Waiting;
+
+    AudioSource errorSound;
 
     int PlayerIndex;
 
@@ -58,6 +61,10 @@ public class SimonSays : MonoBehaviour
         }
     }
 
+    private void Awake()
+    {
+        errorSound = GetComponent<AudioSource>();
+    }
 
     async Awaitable Sequence()
     {
@@ -103,6 +110,21 @@ public class SimonSays : MonoBehaviour
             EndGame();
     }
 
+    async Awaitable BlinkAll()
+    {
+        for (int i = 0; i < numberOfBlinks; i++)
+        {
+            for (int j = 0; j < lights.Count; j++)
+            {
+                lights[j].TurnOn(0.2f, false);
+            }
+
+            rightHaptics.SendHapticImpulse(1.0f, 0.2f);
+            leftHaptics.SendHapticImpulse(1.0f, 0.2f);
+            await Awaitable.WaitForSecondsAsync(lightDuration);
+        }
+    }
+
     void CheckButton(InputActionReference actionReference, int light, HapticImpulsePlayer haptics)
     {
         if (actionReference.action.WasPressedThisFrame())
@@ -139,7 +161,7 @@ public class SimonSays : MonoBehaviour
         Sequence();
     }
 
-    void EndGame()
+    async Awaitable EndGame()
     {
         int wonRounds = PlaySequence.Count - 1;
 
@@ -147,6 +169,8 @@ public class SimonSays : MonoBehaviour
             record = wonRounds;
 
         recordText.SetText("Record: " +  record);
+        errorSound.Play();
+        await BlinkAll();
         leftHaptics.SendHapticImpulse(1.0f, 0.5f);
         rightHaptics.SendHapticImpulse(1.0f, 0.5f);
         state = State.End;
