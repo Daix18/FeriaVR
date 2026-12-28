@@ -1,17 +1,31 @@
+using UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics;
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
+using TMPro;
+using UnityEngine.InputSystem;
 
 public class SimonSays : MonoBehaviour
 {
-    [Header("GameObjects")]
-    [SerializeField] private List<SimonSaysLight> lights;
-
     [Header("Durations")]
-
     [SerializeField] private float lightDuration;
     [SerializeField] private float pauseDuration;
 
+    [Header("Texts")]
+    [SerializeField] private TMP_Text roundText;
+    [SerializeField] private TMP_Text recordText;
+    [SerializeField] private TMP_Text modeText;
+
+    [Header("Haptics")]
+    [SerializeField] private bool twoHandsMode;
+    [SerializeField] private HapticImpulsePlayer leftHaptics;
+    [SerializeField] private HapticImpulsePlayer rightHaptics;
+
+
+    [Header("Lights")]
+    [SerializeField] private List<SimonSaysLight> lights;
+
+
+    //Private Variables
     List<int> PlaySequence = new List<int>();
 
     enum State { Waiting, Showing, Repeating, End}
@@ -20,19 +34,28 @@ public class SimonSays : MonoBehaviour
 
     int PlayerIndex;
 
+    int record;
+
+    //Bools for Triggers and Grips
+    bool pressedLeftTrigger;
+    bool pressedRightTrigger;
+    bool pressedLeftGrip;
+    bool pressedRightGrip;
+
     private void Update()
     {
-        if (InputReaderManager.instance.LeftButtonA.action.WasPressedThisFrame())
-            PressLight(1);
+        CheckButton(InputReaderManager.instance.LeftButtonA, 1, leftHaptics);
+        CheckButton(InputReaderManager.instance.LeftButtonB, 0, leftHaptics);
+        CheckButton(InputReaderManager.instance.RightButtonA, 3, rightHaptics);
+        CheckButton(InputReaderManager.instance.RightButtonB, 2,rightHaptics);
+        CheckTrigger(InputReaderManager.instance.LeftTrigger, ref pressedLeftTrigger, 4, leftHaptics);
+        CheckTrigger(InputReaderManager.instance.RightGrip, ref pressedRightGrip, 5, rightHaptics);
 
-        if (InputReaderManager.instance.LeftButtonB.action.WasPressedThisFrame())
-            PressLight(0);
-
-        if (InputReaderManager.instance.RightButtonA.action.WasPressedThisFrame())
-            PressLight(3);
-
-        if (InputReaderManager.instance.RightButtonB.action.WasPressedThisFrame())
-            PressLight(2);
+        if (!twoHandsMode)
+        {
+           CheckTrigger(InputReaderManager.instance.RightTrigger, ref pressedRightTrigger, 4, rightHaptics);
+           CheckTrigger(InputReaderManager.instance.LeftGrip, ref pressedLeftGrip, 5, leftHaptics);
+        }
     }
 
 
@@ -40,16 +63,21 @@ public class SimonSays : MonoBehaviour
     {
         state = State.Showing;
         PlaySequence.Add(Random.Range(0, lights.Count));
+        int steps = (PlaySequence.Count - 1) / 3;
+        float currentDuration = lightDuration - steps * 0.1f;
+        if (currentDuration < 0.2f)
+            currentDuration = 0.2f;
+        roundText.SetText("Round: " + PlaySequence.Count);
         for (int i = 0; i < PlaySequence.Count ; i++)
         {
             await Awaitable.WaitForSecondsAsync(pauseDuration);
-            await lights[PlaySequence[i]].TurnOn(lightDuration);
+            await lights[PlaySequence[i]].TurnOn(currentDuration);
         }
         state = State.Repeating;
         PlayerIndex = 0;
     }
 
-    async Awaitable PressLight(int index)
+    async Awaitable PressLight(int index, HapticImpulsePlayer haptics)
     {
         if (state != State.Repeating)
         {
@@ -59,23 +87,46 @@ public class SimonSays : MonoBehaviour
         if (index == PlaySequence[PlayerIndex])
         {
             PlayerIndex++;
+            haptics.SendHapticImpulse(0.5f, 0.1f);
             if (PlayerIndex < PlaySequence.Count)
                 lights[index].TurnOn(lightDuration);
-            Debug.Log("Has acertado");
 
             if (PlayerIndex == PlaySequence.Count)
             {
-                Debug.Log("Ronda completada");
                 state = State.Showing;
                 await lights[index].TurnOn(lightDuration);
                 Sequence();
             }
+
         }
         else
+            EndGame();
+    }
+
+    void CheckButton(InputActionReference actionReference, int light, HapticImpulsePlayer haptics)
+    {
+        if (actionReference.action.WasPressedThisFrame())
+            PressLight(light, haptics);
+    }
+    
+    void CheckTrigger(InputActionReference actionReference, ref bool isPressed, int light, HapticImpulsePlayer haptics)
+    {
+
+        if(actionReference.action.ReadValue<float>() > 0.8f && !isPressed)
         {
-            state = State.End;
-            Debug.Log("Has fallado");
+            PressLight(light, haptics);
+            isPressed = true;
         }
+        else if (actionReference.action.ReadValue<float>() < 0.6f)
+            isPressed = false;
+    }
+
+    public void ToggleMode()
+    {
+        if (state ==  State.Showing || state == State.Repeating)
+            return;
+        twoHandsMode = !twoHandsMode;
+        modeText.SetText("Two Hands Mode: " +  twoHandsMode);
     }
 
     public void StartGame()
@@ -86,5 +137,18 @@ public class SimonSays : MonoBehaviour
         PlaySequence.Clear();
         PlayerIndex = 0;
         Sequence();
+    }
+
+    void EndGame()
+    {
+        int wonRounds = PlaySequence.Count - 1;
+
+        if (wonRounds> record)
+            record = wonRounds;
+
+        recordText.SetText("Record: " +  record);
+        leftHaptics.SendHapticImpulse(1.0f, 0.5f);
+        rightHaptics.SendHapticImpulse(1.0f, 0.5f);
+        state = State.End;
     }
 }

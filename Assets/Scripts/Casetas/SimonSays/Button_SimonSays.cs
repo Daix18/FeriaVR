@@ -1,10 +1,14 @@
 using UnityEngine;
+using UnityEngine.Events;
 
 public class Button_SimonSays : MonoBehaviour
 {
     [SerializeField] private Transform button;
 
     [SerializeField] private SimonSays simonSays;
+
+    [Header("Event")]
+    [SerializeField] private UnityEvent onPressed;
 
     Vector3 startPoint;
 
@@ -19,7 +23,7 @@ public class Button_SimonSays : MonoBehaviour
         {
             button.localPosition = startPoint - Vector3.up * 0.02f;
             Debug.Log("Se ha pulsado el boton");
-            simonSays.StartGame();
+            onPressed.Invoke();
         }
     }
 
@@ -30,6 +34,5 @@ public class Button_SimonSays : MonoBehaviour
             button.transform.localPosition = startPoint;
             Debug.Log("Se ha soltado el boton");
         }
-
     }
 }
