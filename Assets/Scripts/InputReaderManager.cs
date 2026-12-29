@@ -1,6 +1,7 @@
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics;
 
 public class InputReaderManager : Singleton<InputReaderManager>
 {
@@ -19,6 +20,12 @@ public class InputReaderManager : Singleton<InputReaderManager>
     public InputActionReference LeftButtonB;
     [SerializeField] InputActionReference LeftJoystick;
     [SerializeField] InputActionReference LeftJoystickClick;
+
+    //TO DO: Hacer que el Input Reader Manager guarde los dos mandos y que se pueda usar desde otros scripts.
+    //[Header("Haptics")]
+    //[SerializeField] private bool twoHandsMode;
+    //[SerializeField] private HapticImpulsePlayer leftHaptics;
+    //[SerializeField] private HapticImpulsePlayer rightHaptics;
 
     private void OnEnable()
     { 

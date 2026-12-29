@@ -5,15 +5,17 @@ TagManager:
   serializedVersion: 3
   tags:
   - Hand
+  - StartPoint
+  - EndPoint
   layers:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - 
+  - Wire
   - Water
   - UI
-  - 
-  - 
+  - WireZone
+  - Ring
   - 
   - 
   - 
