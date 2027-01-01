@@ -3,6 +3,7 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 public class InputReaderManager : Singleton<InputReaderManager>
 {
@@ -34,5 +35,12 @@ public class InputReaderManager : Singleton<InputReaderManager>
 
         LeftTrigger.action.Enable(); LeftGrip.action.Enable(); LeftButtonA.action.Enable();
         LeftButtonB.action.Enable(); LeftJoystick.action.Enable(); LeftJoystickClick.action.Enable();
+    }
+
+    public HapticImpulsePlayer GetHaptics (InteractorHandedness hand)
+    {
+        if (hand == InteractorHandedness.Left)
+            return leftHaptics;
+        return rightHaptics;
     }
 }

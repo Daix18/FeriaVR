@@ -1,5 +1,9 @@
-using UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics;
+using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
 public class Ring : MonoBehaviour
 {
@@ -8,18 +12,34 @@ public class Ring : MonoBehaviour
     [SerializeField] private float warningDistance;
     [SerializeField] private float maxDistance;
 
+    [Header("Particle & Audio")]
+    [SerializeField] private ParticleSystem particle;
+    [SerializeField] private AudioSource shockSound;
+
+    [Header("Transforms")]
+    [SerializeField] private Transform leftGrabPoint;
+    [SerializeField] private Transform rightGrabPoint;
+
     [Header("Colliders")]
     [SerializeField] private Collider[] ringColliders;
 
+    private HapticImpulsePlayer currentHaptics;
+    private XRGrabInteractable grabInteractable;
+
+    private void Awake()
+    {
+        grabInteractable = GetComponent<XRGrabInteractable>();
+    }
+
     private void Update()
     {
-        if (!wireGame.isPlaying)
+        if (!wireGame.isPlaying || !grabInteractable.isSelected)
             return;
         float d = MinDistance();
         if (maxDistance <= d)
             wireGame.CancelGame();
         if (d < warningDistance && !wireGame.isShocking)
-            InputReaderManager.instance.rightHaptics.SendHapticImpulse(0.6f * (1 - d / warningDistance), 0.1f);
+            currentHaptics.SendHapticImpulse(0.6f * (1 - d / warningDistance), 0.1f);
     }
 
     float MinDistance()
@@ -39,13 +59,27 @@ public class Ring : MonoBehaviour
         return minDistance;
     }
 
+    public void OnGrab (SelectEnterEventArgs args)
+    {
+        currentHaptics = InputReaderManager.instance.GetHaptics(args.interactorObject.handedness);
+        if (args.interactorObject.handedness == InteractorHandedness.Left)
+            grabInteractable.attachTransform = leftGrabPoint;
+        else
+            grabInteractable.attachTransform = rightGrabPoint;
+    }
+
 
     private void OnTriggerEnter(Collider other)
     {
         if (other.gameObject.layer == LayerMask.NameToLayer("Wire"))
         {
             if(wireGame.RegisterTouch())
-                InputReaderManager.instance.rightHaptics.SendHapticImpulse(1.0f, 0.3f);
+            {
+                currentHaptics.SendHapticImpulse(1.0f, 0.3f);
+                particle.transform.position = other.ClosestPoint(transform.position);
+                particle.Play();
+                shockSound.Play();
+            }
         }
 
         if (other.CompareTag("StartPoint"))
