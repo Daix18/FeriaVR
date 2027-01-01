@@ -18,8 +18,6 @@ public class SimonSays : MonoBehaviour
 
     [Header("Haptics")]
     [SerializeField] private bool twoHandsMode;
-    [SerializeField] private HapticImpulsePlayer leftHaptics;
-    [SerializeField] private HapticImpulsePlayer rightHaptics;
 
 
     [Header("Lights")]
@@ -47,17 +45,19 @@ public class SimonSays : MonoBehaviour
 
     private void Update()
     {
-        CheckButton(InputReaderManager.instance.LeftButtonA, 1, leftHaptics);
-        CheckButton(InputReaderManager.instance.LeftButtonB, 0, leftHaptics);
-        CheckButton(InputReaderManager.instance.RightButtonA, 3, rightHaptics);
-        CheckButton(InputReaderManager.instance.RightButtonB, 2,rightHaptics);
-        CheckTrigger(InputReaderManager.instance.LeftTrigger, ref pressedLeftTrigger, 4, leftHaptics);
-        CheckTrigger(InputReaderManager.instance.RightGrip, ref pressedRightGrip, 5, rightHaptics);
+        InputReaderManager inputReader = InputReaderManager.instance;
+
+        CheckButton(inputReader.LeftButtonA, 1, inputReader.leftHaptics);
+        CheckButton(inputReader.LeftButtonB, 0, inputReader.leftHaptics);
+        CheckButton(inputReader.RightButtonA, 3, inputReader.rightHaptics);
+        CheckButton(inputReader.RightButtonB, 2, inputReader.rightHaptics);
+        CheckTrigger(inputReader.LeftTrigger, ref pressedLeftTrigger, 4, inputReader.leftHaptics);
+        CheckTrigger(inputReader.RightGrip, ref pressedRightGrip, 5, inputReader.rightHaptics);
 
         if (!twoHandsMode)
         {
-           CheckTrigger(InputReaderManager.instance.RightTrigger, ref pressedRightTrigger, 4, rightHaptics);
-           CheckTrigger(InputReaderManager.instance.LeftGrip, ref pressedLeftGrip, 5, leftHaptics);
+           CheckTrigger(inputReader.RightTrigger, ref pressedRightTrigger, 4, inputReader.rightHaptics);
+           CheckTrigger(inputReader.LeftGrip, ref pressedLeftGrip, 5, inputReader.leftHaptics);
         }
     }
 
@@ -119,8 +119,8 @@ public class SimonSays : MonoBehaviour
                 lights[j].TurnOn(0.2f, false);
             }
 
-            rightHaptics.SendHapticImpulse(1.0f, 0.2f);
-            leftHaptics.SendHapticImpulse(1.0f, 0.2f);
+            InputReaderManager.instance.rightHaptics.SendHapticImpulse(1.0f, 0.2f);
+            InputReaderManager.instance.leftHaptics.SendHapticImpulse(1.0f, 0.2f);
             await Awaitable.WaitForSecondsAsync(lightDuration);
         }
     }
@@ -163,6 +163,7 @@ public class SimonSays : MonoBehaviour
 
     async Awaitable EndGame()
     {
+        state = State.End;
         int wonRounds = PlaySequence.Count - 1;
 
         if (wonRounds> record)
@@ -171,8 +172,7 @@ public class SimonSays : MonoBehaviour
         recordText.SetText("Record: " +  record);
         errorSound.Play();
         await BlinkAll();
-        leftHaptics.SendHapticImpulse(1.0f, 0.5f);
-        rightHaptics.SendHapticImpulse(1.0f, 0.5f);
-        state = State.End;
+        InputReaderManager.instance.leftHaptics.SendHapticImpulse(1.0f, 0.5f);
+        InputReaderManager.instance.rightHaptics.SendHapticImpulse(1.0f, 0.5f);
     }
 }

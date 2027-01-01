@@ -3,24 +3,23 @@ using UnityEngine;
 
 public class Ring : MonoBehaviour
 {
-    [Header("Game Script")]
+    [Header("Game Script & Settings")]
     [SerializeField] private WireGame wireGame;
+    [SerializeField] private float warningDistance;
+    [SerializeField] private float maxDistance;
+
     [Header("Colliders")]
     [SerializeField] private Collider[] ringColliders;
 
-    [Header("Haptics")]
-    [SerializeField] private HapticImpulsePlayer leftHaptics;
-    [SerializeField] private HapticImpulsePlayer rightHaptics;
-
-
     private void Update()
     {
-        //TO DO: Hacer que funcione en base el estado, que solo funcione cuando estas jugando
+        if (!wireGame.isPlaying)
+            return;
         float d = MinDistance();
-
-        if (d < 0.02f)
-            rightHaptics.SendHapticImpulse(0.6f * (1 - d / 0.02f), 0.1f);
-
+        if (maxDistance <= d)
+            wireGame.CancelGame();
+        if (d < warningDistance && !wireGame.isShocking)
+            InputReaderManager.instance.rightHaptics.SendHapticImpulse(0.6f * (1 - d / warningDistance), 0.1f);
     }
 
     float MinDistance()
@@ -44,7 +43,11 @@ public class Ring : MonoBehaviour
     private void OnTriggerEnter(Collider other)
     {
         if (other.gameObject.layer == LayerMask.NameToLayer("Wire"))
-            wireGame.RegisterTouch();
+        {
+            if(wireGame.RegisterTouch())
+                InputReaderManager.instance.rightHaptics.SendHapticImpulse(1.0f, 0.3f);
+        }
+
         if (other.CompareTag("StartPoint"))
             wireGame.StartGame();
         if (other.CompareTag("EndPoint"))

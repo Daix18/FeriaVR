@@ -1,22 +1,26 @@
-using UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics;
 using UnityEngine;
 using TMPro;
 
 public class WireGame : MonoBehaviour
 {
-    [Header("Lives & Time")]
+    [Header("Variables")]
     [SerializeField] private int numOfLives;
     [SerializeField] private float timeOfPlay;
+    [SerializeField] private float shockDuration;
 
     [Header("Texts")]
     [SerializeField] private TMP_Text timeText;
     [SerializeField] private TMP_Text livesText;
 
+    public bool isPlaying => state == State.Playing;
+
+    public bool isShocking => timeSinceLastDeath < shockDuration;
+
     enum State {Waiting, Playing, Finished};
 
-    float timeSinceLastDeath = 0.1f  ;
-
     State state = State.Waiting;
+
+    float timeSinceLastDeath;
 
     void Update()
     {
@@ -24,9 +28,9 @@ public class WireGame : MonoBehaviour
         {
             timeSinceLastDeath += Time.deltaTime;
             timeOfPlay += Time.deltaTime;
-            timeText.SetText("Time: " +  timeOfPlay.ToString("F1"));
-            livesText.SetText("Vidas: " + numOfLives);
         }
+        timeText.SetText("Time: " +  timeOfPlay.ToString("F1"));
+        livesText.SetText("Lifes: " + numOfLives);
     }
 
     public void StartGame()
@@ -37,7 +41,7 @@ public class WireGame : MonoBehaviour
         {
             numOfLives = 3;
             timeOfPlay = 0f;
-            timeSinceLastDeath = 1f;
+            timeSinceLastDeath = 0f;
             state = State.Playing;
         }
     }
@@ -52,21 +56,27 @@ public class WireGame : MonoBehaviour
         }
     }
 
-    public void RegisterTouch()
+    public void CancelGame()
+    {
+        state = State.Waiting;
+    }
+
+    public bool RegisterTouch()
     {
         if (state != State.Playing)
-            return;
+            return false;
 
         if (timeSinceLastDeath > 1.0f)
         {
             numOfLives--;
-            timeSinceLastDeath = 0.0f;
+            timeSinceLastDeath = 0f;
             if (numOfLives <= 0)
             {
-                Debug.Log("Fin de la partida");
-                FinishGame();
                 numOfLives = 0;
+                FinishGame();
             }
+            return true;
         }
+        return false;
     }
 }

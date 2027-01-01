@@ -335,11 +335,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Ring
   wireGame: {fileID: 0}
+  warningDistance: 0.02
   ringColliders:
   - {fileID: 6010849482329474853}
   - {fileID: 3977247880095939609}
   - {fileID: 208760251744745623}
   - {fileID: 1071109319385451313}
+  leftHaptics: {fileID: 0}
+  rightHaptics: {fileID: 0}
 --- !u!114 &828937578791528042
 MonoBehaviour:
   m_ObjectHideFlags: 0
